@@ -8,7 +8,7 @@ const Home = () => {
 
   const handleLogin = async (token) => {
     try {
-      const { data } = await api.post("/auth/login", {
+      const { data } = await api.post("/api/auth/login", {
         token
       })
 
@@ -25,8 +25,6 @@ const Home = () => {
 
       // Get Firebase ID token
       const token = await result.user.getIdToken()
-
-      console.log("Firebase Token:", token)
 
       // Send token to backend
       await handleLogin(token)

@@ -14,9 +14,15 @@ export const login = async (req, res) => {
     }
 
     const auth = getAuth(app)
-
-    // Verify Firebase ID token
-    const decoded = await auth.verifyIdToken(token)
+    let decoded
+    try {
+      decoded = await auth.verifyIdToken(token)
+    } catch (error) {
+      console.error("Firebase token verification failed:", error)
+      return res.status(401).json({
+        message: "Invalid or expired Firebase token"
+      })
+    }
 
     // Find or create user
     let user = await User.findOne({
@@ -39,7 +45,7 @@ export const login = async (req, res) => {
       name: user.name,
       email: user.email,
       avatar: user.avatar
-    }),"EX,24*60*60") // Store in Redis with 24-hour expiration
+    }), "EX", 24 * 60 * 60)
 
     // Set cookie
     res.cookie("session", sessionID, {
@@ -58,8 +64,8 @@ export const login = async (req, res) => {
   } catch (error) {
     console.error("Login failed:", error)
 
-    return res.status(401).json({
-      message: "Authentication failed"
+    return res.status(500).json({
+      message: "Login failed"
     })
   }
 }

@@ -4,7 +4,11 @@ import { signInWithPopup } from 'firebase/auth'
 import { auth, googleProvider } from '../../utils/firebase'
 import api from '../../utils/axios'
 import {FcGoogle} from 'react-icons/fc'
-const Home = () => {
+import { useDispatch, useSelector } from 'react-redux'
+import { setUserData } from '../redux/userSlice'
+const Home = ({ isLoadingUser }) => {
+  const {userData} = useSelector(state=>state.user)
+  const dispatch = useDispatch()
 
   const handleLogin = async (token) => {
     try {
@@ -12,10 +16,11 @@ const Home = () => {
         token
       })
 
-      console.log("Backend response:", data)
+      return data.user
 
     } catch (error) {
-      console.log("Backend login error:", error)
+      console.error("Backend login error:", error)
+      throw error
     }
   }
 
@@ -27,18 +32,19 @@ const Home = () => {
       const token = await result.user.getIdToken()
 
       // Send token to backend
-      await handleLogin(token)
+      const user = await handleLogin(token)
+      dispatch(setUserData(user))
 
       console.log("Google User:", result.user)
 
     } catch (error) {
-      console.log("Google login error:", error)
+      console.error("Google login error:", error)
     }
   }
 
   return (
     <div className='h-screen flex bg-gray-700 text-white overflow-hidden'>
-        <div className ='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm'>
+{!isLoadingUser && !userData && <div className ='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm'>
             <div className ='w-[340px] bg-[#13151c] border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5'>
                 <div className='flex flex-col gap-1'>
                     <h2 className='text-[17px] font-semibold text-slate-100 tracking-tight'>Welcome to AgeNova AI</h2>
@@ -51,7 +57,9 @@ const Home = () => {
                   </button>
                 </div>
             </div>
-        </div>
+        </div>}
+
+        
 
 
       

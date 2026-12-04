@@ -1,9 +1,7 @@
-
+import "dotenv/config"
 import express from "express"
-import dotenv from "dotenv"
 import connectDB from "./config/db.js"
-
-dotenv.config()
+import router from "./routes/agent.route.js"
 
 await connectDB()
 
@@ -11,6 +9,7 @@ const app = express()
 const port = process.env.PORT || 8003
 
 app.use(express.json())
+app.use("/", router)
 
 
 

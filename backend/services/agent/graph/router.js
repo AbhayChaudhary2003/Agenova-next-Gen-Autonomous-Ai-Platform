@@ -1,3 +1,67 @@
+import {getModel} from '../config/llmmodels.js'
 export const router = async(params)=>{
-    
+    const llm = getModel("router")
+    const prompt = `you are an agent router.
+Available agents:
+- chat
+- search
+- coding
+-pdf
+-ppt
+-vision
+Rules:
+
+chat:
+General Conversation,
+explanations,
+learning,
+questions.
+
+search:
+current events,
+research,
+news.
+
+coding:
+programming,
+debugging,
+code generation,
+architecture,
+build projects.
+
+pdf:
+summarize pdfs,
+extract information from pdfs.
+
+ppt:
+create presentations,
+edit presentations.
+image:
+analyze images,
+generate images.
+
+vision:
+Generate images,
+classify images,
+
+Return ONLY one word:
+
+chat
+search
+coding
+pdf
+ppt
+vision
+
+
+User Query:${state.prompt}`
+
+await llm.invoke(prompt)
+
+return {
+    ...state,
+    agent:response.content
+    .trim()
+    .toLowerCase()
+    }
 }

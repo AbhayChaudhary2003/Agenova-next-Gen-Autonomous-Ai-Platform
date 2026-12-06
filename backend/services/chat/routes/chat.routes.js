@@ -3,7 +3,7 @@ import { createConversation, getConversations, getMessage, saveMessage, updateCo
 
 const router = express.Router()
 
-router.get("/create-conversation",createConversation)
+router.post("/create-conversation",createConversation)
 router.get("/get-conversation",getConversations)
 router.post("/save-message",saveMessage)
 router.post("/update-conversation",updateConversations)

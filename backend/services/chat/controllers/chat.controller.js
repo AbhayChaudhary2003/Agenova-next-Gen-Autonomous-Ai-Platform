@@ -23,7 +23,7 @@ export const getConversations=async(req,res)=>{
         const conversations=await Conversation.find({
             userId:userId
         }).sort({updatedAt:-1})
-        return res.status(200).json(conversation)
+        return res.status(200).json(conversations)
 
     }catch(error){
         return res.status(500).json({message:`get conversation error ${error}`})
@@ -35,12 +35,15 @@ export const getConversations=async(req,res)=>{
 export const updateConversations=async(req,res)=>{
     try{
         const {id,title}=req.body
-        const conversation=await Conversation.findByIdAndUpdate(id,{
-            title
-        })
-            
-        
-        
+        const userId=req.headers["x-user-id"]
+        const conversation=await Conversation.findOneAndUpdate(
+            {_id:id,userId},
+            {title},
+            {new:true,runValidators:true}
+        )
+        if(!conversation){
+            return res.status(404).json({message:"Conversation not found"})
+        }
         return res.status(200).json(conversation)
 
     }catch(error){
@@ -52,7 +55,12 @@ export const updateConversations=async(req,res)=>{
 export const saveMessage=async(req,res)=>{
     try{
         const {conversationId,role,content}=req.body
-        const Message=await Message.create({
+        const userId=req.headers["x-user-id"]
+        const conversation=await Conversation.findOne({_id:conversationId,userId})
+        if(!conversation){
+            return res.status(404).json({message:"Conversation not found"})
+        }
+        const message=await Message.create({
             conversationId,
             content,
             role,
@@ -68,13 +76,18 @@ export const saveMessage=async(req,res)=>{
 
 export const getMessage=async(req,res)=>{
     try{
-        const {conversationId,role,content}=req.body
-        const Message=await Message.find({
+        const userId=req.headers["x-user-id"]
+        const conversation=await Conversation.findOne({
+            _id:req.params.conversationId,
+            userId,
+        })
+        if(!conversation){
+            return res.status(404).json({message:"Conversation not found"})
+        }
+        const messages=await Message.find({
             conversationId:req.params.conversationId,
-            content,
-            role,
-        }).sort({createAt:-1})
-        return res.status(200).json(message)
+        }).sort({createdAt:1})
+        return res.status(200).json(messages)
 
     }catch(error){
         return res.status(500).json({message:`get message error ${error}`})

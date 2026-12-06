@@ -5,6 +5,9 @@ const getCurrentUser = async () => {
         const {data} = await api.get("/api/me")
         return data
     }catch(error){
+        if (error.response?.status === 401) {
+            return null
+        }
         console.error("Could not retrieve current user:", error)
         return null
     }

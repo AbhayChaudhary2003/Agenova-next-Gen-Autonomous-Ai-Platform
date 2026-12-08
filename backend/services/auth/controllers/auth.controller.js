@@ -24,7 +24,7 @@ export const login = async (req, res) => {
       })
     }
 
-    // Find or create user
+   // Find or create user
     let user = await User.findOne({
       firebaseId: decoded.uid
     })
@@ -83,4 +83,4 @@ export const logOut = async(req,res)=>{
   }
 }
 
-    
+

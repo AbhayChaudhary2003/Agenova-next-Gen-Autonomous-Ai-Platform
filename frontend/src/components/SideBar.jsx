@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { LogIn, PanelLeftIcon, PenSquare, Plus, UserRound } from "lucide-react";
 import { getConversations } from "../features/getConversations.js";
 import { useDispatch, useSelector } from "react-redux";
-import { addConversation, setConversations } from "../redux/conversationSlice.js";
+import {
+  addConversation,
+  setConversations,
+  setSelectedConversation,
+} from "../redux/conversationSlice.js";
 import { createConversation } from "../features/createConversation.js";
 
 const SideBar = ({ isLoadingUser, onLogin }) => {
@@ -10,6 +14,7 @@ const SideBar = ({ isLoadingUser, onLogin }) => {
   const [errorMessage, setErrorMessage] = useState("");
   const dispatch = useDispatch();
   const conversations = useSelector((state) => state.conversation.conversations);
+  const selectedConversation = useSelector((state) => state.conversation.selectedConversation);
   const userData = useSelector((state) => state.user.userData);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState(null);
   const avatarUrl = typeof userData?.avatar === "string" && userData.avatar.startsWith("https://")
@@ -21,6 +26,7 @@ const SideBar = ({ isLoadingUser, onLogin }) => {
 
     if (!userData) {
       dispatch(setConversations([]));
+      dispatch(setSelectedConversation(null));
       return () => {
         isMounted = false;
       };
@@ -57,6 +63,7 @@ const SideBar = ({ isLoadingUser, onLogin }) => {
         throw new Error("The create conversation response did not include an ID.");
       }
       dispatch(addConversation(conversation));
+      dispatch(setSelectedConversation(conversation));
     } catch (error) {
       console.error("Error creating conversation:", error);
       setErrorMessage("Couldn't create a chat. Please try again.");
@@ -131,7 +138,9 @@ const SideBar = ({ isLoadingUser, onLogin }) => {
                 type="button"
                 key={conversation._id}
                 title={conversation.title || "New Chat"}
+                aria-current={selectedConversation?._id === conversation._id ? "true" : undefined}
                 className="w-full truncate rounded-lg px-3 py-2 text-left text-sm text-slate-300 hover:bg-white/[0.05]"
+                onClick={() => dispatch(setSelectedConversation(conversation))}
               >
                 {conversation.title || "New Chat"}
               </button>

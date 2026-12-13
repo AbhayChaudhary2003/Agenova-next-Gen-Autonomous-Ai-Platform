@@ -7,7 +7,7 @@ import proxy from "express-http-proxy"
 import protect from "./middleware/auth.middleware.js"
 import getCurrentUser from "./controllers/user.controller.js"
 import { proxyWithHeader } from "./utils/proxywithheader.js"
-
+import morgan from "morgan"
 
 dotenv.config()
 
@@ -23,7 +23,9 @@ app.use(cors({
 }))
 
 app.use(express.json())
+app.use(morgan("dev"))
 app.use(cookieParser())
+
 
 
 

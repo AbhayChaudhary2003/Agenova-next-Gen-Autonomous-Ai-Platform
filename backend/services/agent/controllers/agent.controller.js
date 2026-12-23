@@ -1,18 +1,22 @@
 import { graph } from "../graph/graph.js";
 import axios from "axios";
+import { addMessage, getMemory } from "../config/memory.js";
 export const agent = async(req,res)=>{
     try{
         const {prompt, conversationId}=req.body
         if (typeof prompt !== "string" || !prompt.trim() || !conversationId) {
             return res.status(400).json({message:"A prompt and conversation ID are required"})
         }
+        const userId = req.headers["x-user-id"]
+        await getMemory(conversationId, userId)
         const chatServiceUrl = process.env.CHAT_SERVICE_URL || "http://localhost:8002"
-        const headers = {"x-user-id":req.headers["x-user-id"]}
+        const headers = {"x-user-id":userId}
         await axios.post(`${chatServiceUrl}/save-message`,{
-            conversationId,role:"user",content:prompt
+            conversationId,role:"user",content:prompt.trim()
         }, {headers})
+        await addMessage(conversationId, "user", prompt.trim())
         const result = await graph.invoke({
-            prompt,conversationId
+            prompt:prompt.trim(),conversationId,userId
         })
         const response = result.aiResponse
         if (typeof response !== "string" || !response.trim()) {
@@ -21,6 +25,7 @@ export const agent = async(req,res)=>{
         await axios.post(`${chatServiceUrl}/save-message`,{
             conversationId,role:"assistant",content:response
         }, {headers})
+        await addMessage(conversationId, "assistant", response)
         return res.status(200).json(response) 
     }catch(error){
         return res.status(500).json({message:`agent error ${error}`})

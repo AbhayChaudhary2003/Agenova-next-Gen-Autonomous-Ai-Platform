@@ -3,9 +3,13 @@ import axios from "axios";
 import { addMessage, getMemory } from "../config/memory.js";
 export const agent = async(req,res)=>{
     try{
-        const {prompt, conversationId}=req.body
+        const {prompt, conversationId, agent: requestedAgent = "auto"}=req.body
+        const validAgents = ["auto", "chat", "coding", "pdf", "ppt", "image", "search"]
         if (typeof prompt !== "string" || !prompt.trim() || !conversationId) {
             return res.status(400).json({message:"A prompt and conversation ID are required"})
+        }
+        if (typeof requestedAgent !== "string" || !validAgents.includes(requestedAgent)) {
+            return res.status(400).json({message:"The requested agent is not supported"})
         }
         const userId = req.headers["x-user-id"]
         await getMemory(conversationId, userId)
@@ -16,7 +20,7 @@ export const agent = async(req,res)=>{
         }, {headers})
         await addMessage(conversationId, "user", prompt.trim())
         const result = await graph.invoke({
-            prompt:prompt.trim(),conversationId,userId
+            prompt:prompt.trim(),conversationId,userId,agent:requestedAgent
         })
         const response = result.aiResponse
         if (typeof response !== "string" || !response.trim()) {

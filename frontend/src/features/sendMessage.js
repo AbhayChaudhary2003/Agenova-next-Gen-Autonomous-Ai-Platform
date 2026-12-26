@@ -1,14 +1,8 @@
 import api from '../../utils/axios'
 
- const  sendMessage = async(payload) => {
-  try{
-    const {data}= await api.post("/api/agent/chat",payload)
-    return data
-  }catch(error){
-    console.log(error)
-    return null
-  }
-
+const sendMessage = async (payload) => {
+  const { data } = await api.post('/api/agent/chat', payload)
+  return data
 }
 
 export default sendMessage

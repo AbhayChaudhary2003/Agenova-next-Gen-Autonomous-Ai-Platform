@@ -1,5 +1,16 @@
 import {getModel} from '../config/llmmodels.js'
 export const router = async(state)=>{
+    const agentAliases = { image: "vision" }
+    const requestedAgent = agentAliases[state.agent] || state.agent
+    const supportedAgents = ["chat", "search", "coding", "pdf", "ppt", "vision"]
+
+    if (supportedAgents.includes(requestedAgent)) {
+        return {
+            ...state,
+            agent: requestedAgent,
+        }
+    }
+
     const llm = await getModel("router")
     const prompt = `you are an agent router.
 Available agents:
@@ -58,8 +69,9 @@ User Query:${state.prompt}`
 
     const response = await llm.invoke(prompt)
 
+    const routedAgent = response.content.trim().toLowerCase()
     return {
         ...state,
-        agent: response.content.trim().toLowerCase(),
+        agent: supportedAgents.includes(routedAgent) ? routedAgent : "chat",
     }
 }

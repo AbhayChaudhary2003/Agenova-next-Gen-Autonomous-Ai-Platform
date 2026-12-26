@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Nav from './Nav'
 import ChatInput from './ChatInput'
 import MessageList from './MessageList'
@@ -17,7 +17,6 @@ const ChatArea = () => {
   useEffect(() => {
     let isCurrent = true
     dispatch(setMessages([]))
-    setLoadError('')
 
     if (!selectedConversationId) {
       return () => {
@@ -31,8 +30,10 @@ const ChatArea = () => {
         if (!Array.isArray(data)) {
           throw new TypeError('The messages response must be an array.')
         }
+        
         if (isCurrent) {
           dispatch(setMessages(data))
+          setLoadError('')
         }
       } catch (error) {
         console.error('Error fetching messages:', error)

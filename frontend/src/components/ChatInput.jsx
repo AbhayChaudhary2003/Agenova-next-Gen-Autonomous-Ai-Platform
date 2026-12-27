@@ -42,19 +42,20 @@ const ChatInput = () => {
         dispatch(setConvTitle({ conversationId, title: prompt }))
       }
 
-      const data = await sendMessage({ prompt, conversationId, agent: selectedAgent })
-      if (typeof data !== 'string' || !data.trim()) {
+      const response = await sendMessage({ prompt, conversationId, agent: selectedAgent })
+      const answer = typeof response === 'string' ? response : response?.answer
+      if (typeof answer !== 'string' || !answer.trim()) {
         throw new Error('The send message response was empty.')
       }
 
       dispatch(setMessages([
         ...messages,
         { role: 'user', content: prompt },
-        { role: 'assistant', content: data },
+        { role: 'assistant', content: answer },
       ]))
       setValue('')
     } catch (error) {
-      console.error('Error sending message:', error)
+      console.error('Error sending message:', error.response?.data ?? error)
       setSendError("Couldn't send message. Please try again.")
     } finally {
       setIsSending(false)

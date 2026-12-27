@@ -30,9 +30,14 @@ export const agent = async(req,res)=>{
             conversationId,role:"assistant",content:response
         }, {headers})
         await addMessage(conversationId, "assistant", response)
-        return res.status(200).json(response) 
+        return res.status(200).json({
+            answer:result.aiResponse,
+            images:result.images
+        })
+
     }catch(error){
-        return res.status(500).json({message:`agent error ${error}`})
+        console.error("Agent request failed:", error instanceof Error ? error.stack : error)
+        return res.status(500).json({message:"Agent request failed"})
 
     }
 }
